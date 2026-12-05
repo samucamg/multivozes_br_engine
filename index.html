@@ -112,12 +112,13 @@
       .links {
         display: flex;
         align-items: center;
-        gap: 26px;
+        gap: clamp(14px, 2vw, 26px);
       }
       .links a {
         text-decoration: none;
         color: var(--muted);
         font-size: 14px;
+        white-space: nowrap;
       }
       .theme {
         border: 1px solid var(--line);
