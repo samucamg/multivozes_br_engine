@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="noite">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="MultiVozes BR Engine: transforme texto em áudio com uma API compatível com OpenAI."
+    />
+    <title>MultiVozes BR Engine — dê voz às suas ideias</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23060912%27/%3E%3Cpath d=%27M14 40V24m9 23V17m9 34V13m9 34V17m9 23V24%27 stroke=%27%2374e0ae%27 stroke-width=%275%27 stroke-linecap=%27round%27/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #060912;
+        --panel: #101826;
+        --panel2: #151f2e;
+        --text: #f4f3eb;
+        --muted: #a0aabc;
+        --line: #293447;
+        --green: #74e0ae;
+        --gold: #f5bd71;
+        --nav: rgba(6, 9, 18, 0.77);
+      }
+      [data-theme="claro"] {
+        color-scheme: light;
+        --bg: #f5f3ed;
+        --panel: #fff;
+        --panel2: #e9eee9;
+        --text: #17231e;
+        --muted: #59685e;
+        --line: #cad6cd;
+        --green: #147d57;
+        --gold: #a45f1c;
+        --nav: rgba(245, 243, 237, 0.85);
+      }
+      [data-theme="floresta"] {
+        --bg: #071410;
+        --panel: #10221c;
+        --panel2: #183027;
+        --text: #f4f3eb;
+        --muted: #a4b9ad;
+        --line: #2a493b;
+        --green: #81e4b5;
+        --gold: #f5bd71;
+        --nav: rgba(7, 20, 16, 0.83);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+      a {
+        color: inherit;
+      }
+      button,
+      select,
+      textarea,
+      input {
+        font: inherit;
+      }
+      button,
+      a,
+      select {
+        outline-offset: 4px;
+      }
+      button {
+        cursor: pointer;
+      }
+      .wrap {
+        width: min(1180px, calc(100% - 40px));
+        margin: auto;
+      }
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--nav);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--line);
+      }
+      .nav .wrap {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .brand {
+        font-weight: 800;
+        text-decoration: none;
+        letter-spacing: -0.05em;
+        font-size: 21px;
+      }
+      .brand b {
+        color: var(--green);
+      }
+      .links {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+      }
+      .links a {
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .theme {
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        background: var(--panel);
+        color: var(--text);
+        padding: 8px 12px;
+      }
+      .hero {
+        padding: 90px 0 80px;
+        display: grid;
+        grid-template-columns: 1fr 1.04fr;
+        align-items: center;
+        gap: 48px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-weight: 800;
+        color: var(--green);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+      h1 {
+        font-size: clamp(48px, 6vw, 80px);
+        letter-spacing: -0.065em;
+        line-height: 1.02;
+        margin: 22px 0;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--gold);
+      }
+      .lead {
+        font-size: 19px;
+        color: var(--muted);
+        max-width: 570px;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 30px 0;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px 21px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 750;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--text);
+      }
+      .btn.primary {
+        background: var(--green);
+        border-color: var(--green);
+        color: #071810;
+      }
+      .hero-art {
+        position: relative;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        cursor: zoom-in;
+      }
+      .hero-art img {
+        width: 100%;
+        display: block;
+        aspect-ratio: 1/1;
+        object-fit: cover;
+        border-radius: 20px;
+        box-shadow: 0 22px 90px #0008;
+      }
+      .hero-art:after {
+        content: "API OPEN SOURCE  /  FEITO PARA CRIAR";
+        position: absolute;
+        bottom: -15px;
+        left: -18px;
+        background: var(--gold);
+        color: #17120c;
+        font-weight: 800;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        padding: 13px 18px;
+        border-radius: 7px;
+      }
+      .meta {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .meta span:before {
+        content: "✦";
+        color: var(--green);
+        margin-right: 8px;
+      }
+      .section {
+        padding: 95px 0;
+        border-top: 1px solid var(--line);
+      }
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 30px;
+        align-items: end;
+        margin-bottom: 36px;
+      }
+      .section-head p {
+        color: var(--muted);
+        max-width: 430px;
+        margin-bottom: 5px;
+      }
+      h2 {
+        font-size: clamp(34px, 4vw, 52px);
+        line-height: 1.08;
+        letter-spacing: -0.045em;
+        margin: 12px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 16px;
+        padding: 25px;
+      }
+      .card .num {
+        color: var(--gold);
+        font: 13px monospace;
+      }
+      .card h3 {
+        margin: 24px 0 8px;
+      }
+      .card p {
+        color: var(--muted);
+        margin: 0;
+        font-size: 14px;
+      }
+      .sim {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 26px;
+        min-width: 0;
+      }
+      .panel h3 {
+        margin: 0 0 6px;
+      }
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 18px 0 7px;
+      }
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--text);
+        padding: 12px;
+      }
+      textarea {
+        min-height: 140px;
+        resize: vertical;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--green);
+      }
+      .highlight {
+        min-height: 65px;
+        background: var(--bg);
+        border-radius: 8px;
+        padding: 12px;
+        color: var(--muted);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .highlight mark {
+        background: var(--gold);
+        color: #1c160e;
+        border-radius: 3px;
+      }
+      .tabs {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 18px;
+      }
+      .tabs button {
+        background: none;
+        border: 0;
+        color: var(--muted);
+        padding: 10px 14px;
+      }
+      .tabs button[aria-selected="true"] {
+        color: var(--green);
+        border-bottom: 2px solid var(--green);
+      }
+      .tabs .copy {
+        margin-left: auto;
+      }
+      .code {
+        background: #060912;
+        color: #d7e7dd;
+        min-height: 270px;
+        border-radius: 9px;
+        padding: 18px;
+        overflow: auto;
+        white-space: pre;
+        font:
+          13px/1.7 ui-monospace,
+          monospace;
+      }
+      .gallery button {
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        overflow: hidden;
+        text-align: left;
+        color: var(--text);
+      }
+      .gallery img {
+        width: 100%;
+        display: block;
+      }
+      .gallery span {
+        display: block;
+        padding: 14px 18px;
+        font-weight: 700;
+      }
+      .detail {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 55px;
+      }
+      .detail-art {
+        padding: 0;
+        border: 0;
+        border-radius: 18px;
+        background: none;
+        cursor: zoom-in;
+      }
+      .detail img {
+        display: block;
+        width: 100%;
+        border-radius: 18px;
+      }
+      .detail p {
+        color: var(--muted);
+      }
+      footer {
+        padding: 40px 0;
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      dialog {
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg);
+        max-width: min(1000px, 92vw);
+        max-height: 92vh;
+        color: var(--text);
+      }
+      dialog::backdrop {
+        background: #000d;
+      }
+      dialog img {
+        display: block;
+        max-width: 100%;
+        max-height: 80vh;
+      }
+      dialog button {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        border: 0;
+        border-radius: 50%;
+        width: 42px;
+        height: 42px;
+        background: #060912;
+        color: white;
+        font-size: 26px;
+      }
+      dialog p {
+        margin: 0;
+        padding: 12px 18px;
+      }
+      @media (max-width: 800px) {
+        .hero,
+        .sim,
+        .detail {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding: 55px 0;
+        }
+        .hero-art {
+          max-width: 600px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .section {
+          padding: 65px 0;
+        }
+        .section-head {
+          display: block;
+        }
+        .links a:not(.nav-cta) {
+          display: none;
+        }
+        .nav .wrap {
+          height: 66px;
+        }
+        .fields {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href="#inicio" aria-label="MultiVozes, início"
+          >multi<b>vozes</b><span class="small"> / BR ENGINE</span></a
+        >
+        <nav class="links" aria-label="Navegação principal">
+          <a href="#como-funciona">Como funciona</a
+          ><a href="#simulador">Simulador</a
+          ><a href="https://github.com/samucamg/multivozes_br_engine"
+            >GitHub ↗</a
+          ><label
+            for="theme"
+            class="sr"
+            style="position: absolute; left: -9999px"
+            >Tema</label
+          ><select id="theme" class="theme" aria-label="Escolher tema">
+            <option value="noite">Noite</option>
+            <option value="floresta">Floresta</option>
+            <option value="claro">Claro</option>
+          </select>
+        </nav>
+      </div>
+    </header>
+    <main id="inicio">
+      <div class="wrap hero">
+        <div>
+          <div class="eyebrow">✳ Texto em voz · API open source</div>
+          <h1>Suas ideias merecem <em>ser ouvidas.</em></h1>
+          <p class="lead">
+            Transforme texto em áudio com vozes do Microsoft Edge e conecte sua
+            criatividade às ferramentas que você já usa.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#simulador">Explorar o simulador ↗</a
+            ><a
+              class="btn"
+              href="https://github.com/samucamg/multivozes_br_engine"
+              >Ver no GitHub ↗</a
+            >
+          </div>
+          <div class="meta">
+            <span>Português brasileiro</span
+            ><span>API compatível com OpenAI</span><span>Seu ambiente</span>
+          </div>
+        </div>
+        <button
+          class="hero-art"
+          data-image="assets/brand/hero.webp"
+          data-caption="Arte MultiVozes"
+          aria-label="Ampliar arte MultiVozes"
+        >
+          <img
+            src="assets/brand/hero.webp"
+            alt="Composição abstrata de ondas sonoras em tons quentes e esmeralda"
+          />
+        </button>
+      </div>
+      <section class="section" id="como-funciona">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Da ideia ao áudio</div>
+              <h2>Uma voz para cada história.</h2>
+            </div>
+            <p>
+              Uma interface familiar para levar voz a automações, aplicativos e
+              experiências próprias.
+            </p>
+          </div>
+          <div class="grid">
+            <article class="card">
+              <span class="num">01 / ESCREVA</span>
+              <h3>Comece pelo texto</h3>
+              <p>
+                Uma frase, um roteiro ou o conteúdo da sua aplicação: envie seu
+                texto para a API.
+              </p>
+            </article>
+            <article class="card">
+              <span class="num">02 / ESCOLHA</span>
+              <h3>Encontre sua voz</h3>
+              <p>
+                Escolha uma voz disponível no catálogo Edge e ajuste a
+                velocidade da fala.
+              </p>
+            </article>
+            <article class="card">
+              <span class="num">03 / CONECTE</span>
+              <h3>Crie à sua maneira</h3>
+              <p>
+                Integre com n8n, aplicações e clientes que usam o formato de
+                requisição da OpenAI.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="simulador">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Experimente a ideia</div>
+              <h2>Do texto à voz, em cena.</h2>
+            </div>
+            <p>
+              Explore os controles e gere um exemplo de requisição para a sua
+              instalação.
+            </p>
+          </div>
+          <div class="sim">
+            <div class="panel">
+              <h3>Seu texto, sua voz</h3>
+              <p class="small">
+                Prévia local do navegador. A voz disponível e o resultado podem
+                ser diferentes do Edge TTS. Nenhuma requisição é enviada à API.
+              </p>
+              <label for="input">Texto</label
+              ><textarea id="input">
+Olá! Toda boa ideia começa com uma voz.</textarea
+              >
+              <div class="fields">
+                <div>
+                  <label for="voice">Voz da API</label
+                  ><select id="voice">
+                    <option value="pt-BR-FranciscaNeural">
+                      Francisca · pt-BR
+                    </option>
+                    <option value="pt-BR-AntonioNeural">Antonio · pt-BR</option>
+                    <option value="pt-BR-ThalitaMultilingualNeural">
+                      Thalita · multilíngue
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label for="speed"
+                    >Velocidade <output id="speedValue">1.00×</output></label
+                  ><input
+                    id="speed"
+                    type="range"
+                    min="0.25"
+                    max="2"
+                    step="0.05"
+                    value="1"
+                  />
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn primary" id="play">▶ Prévia local</button
+                ><button class="btn" id="stop">■ Parar</button>
+              </div>
+              <div class="small">Acompanhamento do texto</div>
+              <div class="highlight" id="highlight" aria-live="off"></div>
+              <p id="status" class="small" role="status">
+                Pronto para experimentar.
+              </p>
+            </div>
+            <div class="panel">
+              <h3>Leve para o seu projeto</h3>
+              <p class="small">
+                Os exemplos acompanham suas escolhas. Configure
+                MULTIVOZES_API_KEY no ambiente do cliente.
+              </p>
+              <div class="tabs" role="tablist" aria-label="Exemplo de código">
+                <button role="tab" aria-selected="true" id="curlTab">
+                  cURL</button
+                ><button role="tab" aria-selected="false" id="pythonTab">
+                  Python</button
+                ><button class="copy" id="copy">Copiar</button>
+              </div>
+              <pre class="code"><code id="code"></code></pre>
+              <p class="small">
+                O endereço localhost aponta para a máquina que executa o
+                comando. Para contêineres, confira a rede da sua instalação.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Por dentro</div>
+              <h2>Uma ideia em movimento.</h2>
+            </div>
+            <p>
+              Veja como texto, vozes e áudio se encontram. Toque em uma imagem
+              para ampliar.
+            </p>
+          </div>
+          <div class="grid gallery">
+            <button
+              data-image="assets/sims/requisicao-tts.svg"
+              data-caption="Uma requisição para gerar áudio"
+            >
+              <img
+                src="assets/sims/requisicao-tts.svg"
+                alt="Ilustração da requisição de texto para fala"
+              /><span>Requisição TTS ↗</span></button
+            ><button
+              data-image="assets/sims/vozes-brasileiras.svg"
+              data-caption="Vozes brasileiras disponíveis"
+            >
+              <img
+                src="assets/sims/vozes-brasileiras.svg"
+                alt="Ilustração das vozes brasileiras"
+              /><span>Vozes brasileiras ↗</span></button
+            ><button
+              data-image="assets/sims/texto-em-audio.svg"
+              data-caption="Texto transformado em áudio"
+            >
+              <img
+                src="assets/sims/texto-em-audio.svg"
+                alt="Ilustração de texto em áudio"
+              /><span>Texto em áudio ↗</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="wrap detail">
+          <button
+            class="detail-art"
+            data-image="assets/brand/detail.webp"
+            data-caption="Arte inspirada em som e criatividade"
+            aria-label="Ampliar arte inspirada em som e criatividade"
+          >
+            <img
+              src="assets/brand/detail.webp"
+              alt="Arte abstrata inspirada em som e criatividade"
+            />
+          </button>
+          <div>
+            <div class="eyebrow">Feito para construir</div>
+            <h2>Uma API. Muitas possibilidades.</h2>
+            <p>
+              O MultiVozes BR Engine é um projeto aberto para gerar fala com
+              Edge TTS no seu computador ou servidor. Explore o código, conheça
+              os formatos e encontre o caminho para a sua integração.
+            </p>
+            <a
+              class="btn primary"
+              href="https://github.com/samucamg/multivozes_br_engine"
+              >Conhecer o projeto ↗</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <span>MultiVozes BR Engine · Criado por Samuel de Sousa Santos</span
+        ><a href="https://github.com/samucamg/multivozes_br_engine"
+          >Código e documentação no GitHub ↗</a
+        >
+      </div>
+    </footer>
+    <dialog id="lightbox" aria-label="Imagem ampliada">
+      <button id="close" aria-label="Fechar imagem">×</button
+      ><img id="lightImage" alt="" />
+      <p id="caption"></p>
+    </dialog>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id),
+          input = $("input"),
+          voice = $("voice"),
+          speed = $("speed"),
+          code = $("code"),
+          highlight = $("highlight"),
+          status = $("status");
+        let tab = "curl",
+          timer = null,
+          lastFocus = null,
+          generation = 0,
+          speaking = false;
+        const theme = $("theme");
+        try {
+          const saved = localStorage.getItem("multivozes-theme");
+          if (["noite", "floresta", "claro"].includes(saved))
+            theme.value = saved;
+        } catch {}
+        document.documentElement.dataset.theme = theme.value;
+        theme.addEventListener("change", () => {
+          document.documentElement.dataset.theme = theme.value;
+          try {
+            localStorage.setItem("multivozes-theme", theme.value);
+          } catch {}
+        });
+        function shellQuote(s) {
+          return "'" + s.replace(/'/g, "'\\''") + "'";
+        }
+        function render() {
+          const payload = {
+            model: "tts-1",
+            input: input.value,
+            voice: voice.value,
+            response_format: "mp3",
+            speed: Number(speed.value),
+          };
+          $("speedValue").textContent = Number(speed.value).toFixed(2) + "×";
+          const json = JSON.stringify(payload);
+          const curl =
+            'curl --fail-with-body http://localhost:5050/v1/audio/speech \\\n  -H "Authorization: Bearer $MULTIVOZES_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d ' +
+            shellQuote(json) +
+            " \\\n  --output fala.mp3";
+          const python =
+            "import os\nimport requests\n\npayload = " +
+            JSON.stringify(payload, null, 2) +
+            '\nresponse = requests.post(\n    "http://localhost:5050/v1/audio/speech",\n    headers={"Authorization": "Bearer " + os.environ["MULTIVOZES_API_KEY"]},\n    json=payload,\n    timeout=120,\n)\nresponse.raise_for_status()\nwith open("fala.mp3", "wb") as audio:\n    audio.write(response.content)';
+          code.textContent = tab === "curl" ? curl : python;
+          highlight.textContent = input.value;
+        }
+        for (const el of [input, voice, speed])
+          el.addEventListener("input", () => {
+            stop();
+            render();
+          });
+        for (const [id, name] of [
+          ["curlTab", "curl"],
+          ["pythonTab", "python"],
+        ])
+          $(id).addEventListener("click", () => {
+            tab = name;
+            $("curlTab").setAttribute("aria-selected", String(tab === "curl"));
+            $("pythonTab").setAttribute(
+              "aria-selected",
+              String(tab === "python"),
+            );
+            render();
+          });
+        for (const [id, other] of [
+          ["curlTab", "pythonTab"],
+          ["pythonTab", "curlTab"],
+        ])
+          $(id).addEventListener("keydown", (e) => {
+            if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+              e.preventDefault();
+              const target =
+                e.key === "Home"
+                  ? "curlTab"
+                  : e.key === "End"
+                    ? "pythonTab"
+                    : other;
+              $(target).focus();
+              $(target).click();
+            }
+          });
+        $("copy").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent);
+            $("copy").textContent = "Copiado!";
+          } catch {
+            $("copy").textContent = "Selecione o código";
+          }
+          setTimeout(() => ($("copy").textContent = "Copiar"), 2000);
+        });
+        function stop() {
+          generation++;
+          clearInterval(timer);
+          timer = null;
+          if (speaking && "speechSynthesis" in window)
+            window.speechSynthesis.cancel();
+          speaking = false;
+        }
+        $("stop").addEventListener("click", () => {
+          stop();
+          highlight.textContent = input.value;
+          status.textContent = "Prévia interrompida.";
+        });
+        $("play").addEventListener("click", () => {
+          stop();
+          const run = generation,
+            text = input.value;
+          if (!text.trim()) {
+            status.textContent = "Escreva um texto para começar.";
+            return;
+          }
+          let pos = 0,
+            hasAudio = false;
+          function update() {
+            let end = Math.min(
+              text.length,
+              pos + Math.max(1, Math.ceil(text.length / 100)),
+            );
+            highlight.replaceChildren();
+            const mark = document.createElement("mark");
+            mark.textContent = text.slice(0, end);
+            highlight.append(mark, document.createTextNode(text.slice(end)));
+            pos = end;
+            if (pos >= text.length) {
+              clearInterval(timer);
+              timer = null;
+              if (!hasAudio)
+                status.textContent = "Destaque concluído, sem áudio local.";
+            }
+          }
+          timer = setInterval(update, Math.max(80, 250 / Number(speed.value)));
+          update();
+          if (
+            "speechSynthesis" in window &&
+            "SpeechSynthesisUtterance" in window
+          ) {
+            const voices = window.speechSynthesis
+              .getVoices()
+              .filter(
+                (v) =>
+                  v.localService === true && v.lang.toLowerCase() === "pt-br",
+              );
+            const name = voice.value
+              .split("-")
+              .pop()
+              .replace(/MultilingualNeural|Neural/g, "")
+              .toLowerCase();
+            const chosen =
+              voices.find((v) => v.name.toLowerCase().includes(name)) ||
+              voices[0];
+            if (chosen) {
+              hasAudio = true;
+              const u = new SpeechSynthesisUtterance(text);
+              u.lang = "pt-BR";
+              u.rate = Number(speed.value);
+              u.voice = chosen;
+              u.onend = () => {
+                if (run !== generation) return;
+                speaking = false;
+                clearInterval(timer);
+                timer = null;
+                highlight.textContent = text;
+                status.textContent = "Prévia local concluída.";
+              };
+              u.onerror = () => {
+                if (run !== generation) return;
+                speaking = false;
+                hasAudio = false;
+                status.textContent = timer
+                  ? "Áudio local indisponível; o destaque continua."
+                  : "Destaque concluído, sem áudio local.";
+              };
+              speaking = true;
+              window.speechSynthesis.speak(u);
+              status.textContent =
+                "Prévia local: " + chosen.name + ". Pode diferir do Edge TTS.";
+              return;
+            }
+          }
+          status.textContent = timer
+            ? "Sem voz pt-BR offline; acompanhando apenas o texto."
+            : "Destaque concluído, sem áudio local.";
+        });
+        const dialog = $("lightbox");
+        document.querySelectorAll("[data-image]").forEach((button) =>
+          button.addEventListener("click", () => {
+            lastFocus = button;
+            $("lightImage").src = button.dataset.image;
+            $("lightImage").alt = button.querySelector("img").alt;
+            $("caption").textContent = button.dataset.caption;
+            dialog.showModal();
+            $("close").focus();
+          }),
+        );
+        $("close").addEventListener("click", () => dialog.close());
+        dialog.addEventListener("click", (e) => {
+          if (e.target === dialog) dialog.close();
+        });
+        dialog.addEventListener("close", () => lastFocus?.focus());
+        render();
+      })();
+    </script>
+  </body>
+</html>

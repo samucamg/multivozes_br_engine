@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img" aria-label="Um idioma, várias vozes.">
+  <style>.pulse{animation:pulse 2.5s ease-in-out infinite} .bar{animation:bar 1.5s ease-in-out infinite alternate;transform-origin:center} @keyframes pulse{50%{opacity:.45}} @keyframes bar{to{opacity:.35}} @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+  <rect width="900" height="560" rx="28" fill="#060912"/>
+  <rect x="22" y="22" width="856" height="516" rx="20" fill="#0d1421" stroke="#293449"/>
+  <circle cx="55" cy="53" r="6" fill="#ff6f69"/>
+  <circle cx="76" cy="53" r="6" fill="#f4bf4f"/>
+  <circle cx="97" cy="53" r="6" fill="#52c98b"/>
+  <path d="M22 81H878" stroke="#293449"/>
+  <text x="68" y="150" fill="#6fddad" font-family="Arial" font-size="15" letter-spacing="3">02 / VOZES</text>
+  <text x="68" y="220" fill="#f7f5ed" font-family="Arial" font-size="42" font-weight="bold">Um idioma, várias vozes.</text>
+  <text x="68" y="263" fill="#8c9aab" font-family="monospace" font-size="16">FRANCISCA   ·   ANTONIO   ·   THALITA</text>
+  <rect x="68" y="320" width="764" height="120" rx="17" fill="#101e29" stroke="#28433e"/>
+  <g class="pulse" fill="#62d6a4">
+    <rect x="110" y="365" width="30" height="30" rx="15"/>
+    <rect x="163" y="351" width="7" height="58" rx="3"/>
+    <rect x="184" y="340" width="7" height="80" rx="3"/>
+    <rect x="205" y="356" width="7" height="48" rx="3"/>
+    <rect x="226" y="345" width="7" height="70" rx="3"/>
+    <rect x="247" y="360" width="7" height="40" rx="3"/>
+  </g>
+  <path d="M320 380H770" stroke="#314b49" stroke-width="3"/>
+  <circle class="bar" cx="590" cy="380" r="8" fill="#f6bd69"/>
+</svg>
