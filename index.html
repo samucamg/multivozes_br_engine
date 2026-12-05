@@ -287,6 +287,19 @@
       .panel h3 {
         margin: 0 0 6px;
       }
+      .preview-note {
+        background: var(--panel2);
+        border-inline-start: 3px solid var(--green);
+        border-radius: 8px;
+        padding: 12px 14px;
+      }
+      .voice-list {
+        padding-inline-start: 20px;
+        margin-bottom: 0;
+      }
+      .voice-list code {
+        overflow-wrap: anywhere;
+      }
       .small {
         font-size: 13px;
         color: var(--muted);
@@ -521,8 +534,8 @@
           <div class="eyebrow">✳ Texto em voz · API open source</div>
           <h1>Suas ideias merecem <em>ser ouvidas.</em></h1>
           <p class="lead">
-            Transforme texto em áudio com vozes do Microsoft Edge e conecte sua
-            criatividade às ferramentas que você já usa.
+            Transforme texto em áudio com vozes neurais do Microsoft Edge e
+            conecte sua criatividade às ferramentas que você já usa.
           </p>
           <div class="actions">
             <a class="btn primary" href="#simulador">Explorar o simulador ↗</a
@@ -604,9 +617,13 @@
           <div class="sim">
             <div class="panel">
               <h3>Seu texto, sua voz</h3>
-              <p class="small">
-                Prévia local do navegador. A voz disponível e o resultado podem
-                ser diferentes do Edge TTS. Nenhuma requisição é enviada à API.
+              <p class="preview-note" id="browser-preview">
+                <strong>
+                  O áudio da simulação usa uma voz local do navegador.
+                </strong>
+                Ele não reproduz as <a href="#vozes-neurais">vozes neurais do
+                MultiVozes</a>. O seletor de voz altera somente o código de
+                exemplo e a simulação não envia requisições à API.
               </p>
               <label for="input">Texto</label
               ><textarea id="input">
@@ -614,16 +631,11 @@ Olá! Toda boa ideia começa com uma voz.</textarea
               >
               <div class="fields">
                 <div>
-                  <label for="voice">Voz da API</label
-                  ><select id="voice">
-                    <option value="pt-BR-FranciscaNeural">
-                      Francisca · pt-BR
-                    </option>
-                    <option value="pt-BR-AntonioNeural">Antonio · pt-BR</option>
-                    <option value="pt-BR-ThalitaMultilingualNeural">
-                      Thalita · multilíngue
-                    </option>
-                  </select>
+                  <label for="voice">Voz neural no código da API</label
+                  ><select
+                    id="voice"
+                    aria-describedby="browser-preview"
+                  ></select>
                 </div>
                 <div>
                   <label for="speed"
@@ -639,7 +651,8 @@ Olá! Toda boa ideia começa com uma voz.</textarea
                 </div>
               </div>
               <div class="actions">
-                <button class="btn primary" id="play">▶ Prévia local</button
+                <button class="btn primary" id="play">
+                  ▶ Ouvir voz do navegador</button
                 ><button class="btn" id="stop">■ Parar</button>
               </div>
               <div class="small">Acompanhamento do texto</div>
@@ -666,6 +679,43 @@ Olá! Toda boa ideia começa com uma voz.</textarea
                 O endereço localhost aponta para a máquina que executa o
                 comando. Para contêineres, confira a rede da sua instalação.
               </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="vozes-neurais" aria-labelledby="voices-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div><h2 id="voices-title">Vozes neurais do MultiVozes</h2></div>
+            <p>
+              A API usa síntese neural do Microsoft Edge para gerar fala com
+              ritmo e entonação naturais, sem o som robótico típico dos
+              sintetizadores tradicionais. Catálogo consultado em 4 de dezembro
+              de 2026. A disponibilidade pode mudar.
+            </p>
+          </div>
+          <div class="sim">
+            <div class="panel">
+              <h3>Português do Brasil (pt-BR)</h3>
+              <ul class="voice-list" id="voices-pt-br">
+                <li><code>pt-BR-FranciscaNeural</code></li>
+                <li><code>pt-BR-AntonioNeural</code></li>
+                <li>
+                  <code>pt-BR-ThalitaMultilingualNeural</code> · também multilíngue
+                </li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>Outras vozes neurais multilíngues</h3>
+              <ul class="voice-list" id="voices-multilingual">
+                <li><code>en-AU-WilliamMultilingualNeural</code></li>
+                <li><code>en-US-AndrewMultilingualNeural</code></li>
+                <li><code>en-US-AvaMultilingualNeural</code></li>
+                <li><code>en-US-BrianMultilingualNeural</code></li>
+                <li><code>en-US-EmmaMultilingualNeural</code></li>
+                <li><code>it-IT-GiuseppeMultilingualNeural</code></li>
+                <li><code>ko-KR-HyunsuMultilingualNeural</code></li>
+              </ul>
             </div>
           </div>
         </div>
@@ -764,6 +814,22 @@ Olá! Toda boa ideia começa com uma voz.</textarea
           code = $("code"),
           highlight = $("highlight"),
           status = $("status");
+        for (const [id, label] of [
+          ["voices-pt-br", "Português do Brasil"],
+          ["voices-multilingual", "Outras vozes multilíngues"],
+        ]) {
+          const group = document.createElement("optgroup");
+          group.label = label;
+          for (const item of $(id).querySelectorAll("code")) {
+            const fullName = item.textContent;
+            const [language, country, name] = fullName.split("-");
+            const displayName = name.replace(/(?:Multilingual)?Neural$/, "");
+            group.append(
+              new Option(`${displayName} · ${language}-${country}`, fullName),
+            );
+          }
+          voice.append(group);
+        }
         let tab = "curl",
           timer = null,
           lastFocus = null,
@@ -804,13 +870,14 @@ Olá! Toda boa ideia começa com uma voz.</textarea
             JSON.stringify(payload, null, 2) +
             '\nresponse = requests.post(\n    "http://localhost:5050/v1/audio/speech",\n    headers={"Authorization": "Bearer " + os.environ["MULTIVOZES_API_KEY"]},\n    json=payload,\n    timeout=120,\n)\nresponse.raise_for_status()\nwith open("fala.mp3", "wb") as audio:\n    audio.write(response.content)';
           code.textContent = tab === "curl" ? curl : python;
-          highlight.textContent = input.value;
         }
-        for (const el of [input, voice, speed])
+        for (const el of [input, speed])
           el.addEventListener("input", () => {
             stop();
+            highlight.textContent = input.value;
             render();
           });
+        voice.addEventListener("input", render);
         for (const [id, name] of [
           ["curlTab", "curl"],
           ["pythonTab", "python"],
@@ -902,14 +969,7 @@ Olá! Toda boa ideia começa com uma voz.</textarea
                 (v) =>
                   v.localService === true && v.lang.toLowerCase() === "pt-br",
               );
-            const name = voice.value
-              .split("-")
-              .pop()
-              .replace(/MultilingualNeural|Neural/g, "")
-              .toLowerCase();
-            const chosen =
-              voices.find((v) => v.name.toLowerCase().includes(name)) ||
-              voices[0];
+            const chosen = voices[0];
             if (chosen) {
               hasAudio = true;
               const u = new SpeechSynthesisUtterance(text);
@@ -922,7 +982,7 @@ Olá! Toda boa ideia começa com uma voz.</textarea
                 clearInterval(timer);
                 timer = null;
                 highlight.textContent = text;
-                status.textContent = "Prévia local concluída.";
+                status.textContent = "Prévia com a voz do navegador concluída.";
               };
               u.onerror = () => {
                 if (run !== generation) return;
@@ -935,7 +995,7 @@ Olá! Toda boa ideia começa com uma voz.</textarea
               speaking = true;
               window.speechSynthesis.speak(u);
               status.textContent =
-                "Prévia local: " + chosen.name + ". Pode diferir do Edge TTS.";
+                "Voz local do navegador: " + chosen.name + ".";
               return;
             }
           }
@@ -959,6 +1019,7 @@ Olá! Toda boa ideia começa com uma voz.</textarea
           if (e.target === dialog) dialog.close();
         });
         dialog.addEventListener("close", () => lastFocus?.focus());
+        highlight.textContent = input.value;
         render();
       })();
     </script>
