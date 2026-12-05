@@ -851,8 +851,7 @@ Olá! Toda boa ideia começa com uma voz.</textarea
       </div>
     </footer>
     <dialog id="lightbox" aria-label="Imagem ampliada">
-      <button id="close" aria-label="Fechar imagem">×</button
-      ><img id="lightImage" alt="" />
+      <button id="close" aria-label="Fechar imagem">×</button>
       <p id="caption"></p>
     </dialog>
     <script>
@@ -1072,11 +1071,14 @@ Olá! Toda boa ideia começa com uma voz.</textarea
             : "Destaque concluído, sem áudio local.";
         });
         const dialog = $("lightbox");
+        const lightImage = document.createElement("img");
+        lightImage.id = "lightImage";
         document.querySelectorAll("[data-image]").forEach((button) =>
           button.addEventListener("click", () => {
             lastFocus = button;
-            $("lightImage").src = button.dataset.image;
-            $("lightImage").alt = button.querySelector("img").alt;
+            lightImage.src = button.dataset.image;
+            lightImage.alt = button.querySelector("img").alt;
+            dialog.insertBefore(lightImage, $("caption"));
             $("caption").textContent = button.dataset.caption;
             dialog.showModal();
             $("close").focus();
@@ -1086,7 +1088,10 @@ Olá! Toda boa ideia começa com uma voz.</textarea
         dialog.addEventListener("click", (e) => {
           if (e.target === dialog) dialog.close();
         });
-        dialog.addEventListener("close", () => lastFocus?.focus());
+        dialog.addEventListener("close", () => {
+          lightImage.remove();
+          lastFocus?.focus();
+        });
         highlight.textContent = input.value;
         render();
       })();
