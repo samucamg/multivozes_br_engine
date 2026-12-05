@@ -534,8 +534,9 @@
           <div class="eyebrow">✳ Texto em voz · API open source</div>
           <h1>Suas ideias merecem <em>ser ouvidas.</em></h1>
           <p class="lead">
-            Transforme texto em áudio com vozes neurais do Microsoft Edge e
-            conecte sua criatividade às ferramentas que você já usa.
+            Transforme texto em áudio com vozes neurais do Microsoft Edge. Com
+            uma voz multilíngue, você pode narrar em português do Brasil e em
+            outros idiomas sem trocar de voz.
           </p>
           <div class="actions">
             <a class="btn primary" href="#simulador">Explorar o simulador ↗</a
@@ -547,7 +548,8 @@
           </div>
           <div class="meta">
             <span>Português brasileiro</span
-            ><span>API compatível com OpenAI</span><span>Seu ambiente</span>
+            ><span><a href="#vozes-neurais">315 vozes neurais em 75 idiomas</a></span
+            ><span>API compatível com OpenAI</span>
           </div>
         </div>
         <button
@@ -688,12 +690,31 @@ Olá! Toda boa ideia começa com uma voz.</textarea
           <div class="section-head">
             <div><h2 id="voices-title">Vozes neurais do MultiVozes</h2></div>
             <p>
-              A API usa síntese neural do Microsoft Edge para gerar fala com
-              ritmo e entonação naturais, sem o som robótico típico dos
-              sintetizadores tradicionais. Catálogo consultado em 4 de dezembro
-              de 2026. A disponibilidade pode mudar.
+              A API usa vozes neurais do Microsoft Edge, projetadas para falar
+              com ritmo e entonação naturais em vez do som robótico de
+              sintetizadores tradicionais.
             </p>
           </div>
+          <p>
+            <strong>Multilíngue quer dizer que a mesma voz fala português do
+            Brasil e também outros idiomas.</strong> Por exemplo, a Thalita
+            pode ler <q lang="pt-BR">Olá, tudo bem?</q> e logo depois
+            <q lang="en">Hello, how are you?</q>, no mesmo áudio. Ela lê o
+            texto no idioma em que você escreveu. Para ouvir uma tradução,
+            envie o texto já traduzido. Os idiomas aceitos variam por voz.
+          </p>
+          <p>
+            O catálogo tem <strong>315 vozes neurais em 75 idiomas</strong>,
+            distribuídas por 142 combinações de idioma e região. São 3 vozes
+            com português do Brasil como idioma principal, 2 com português de
+            Portugal e <strong>310 com outros idiomas principais</strong>.
+            Há, por exemplo, 47 vozes de inglês, 45 de espanhol, 32 de árabe,
+            14 de chinês e 10 de francês. Entre as 315 vozes, 8 são multilíngues.
+          </p>
+          <p class="small">
+            Catálogo consultado em 4 de dezembro de 2026. A disponibilidade pode
+            mudar.
+          </p>
           <div class="sim">
             <div class="panel">
               <h3>Português do Brasil (pt-BR)</h3>
@@ -701,12 +722,13 @@ Olá! Toda boa ideia começa com uma voz.</textarea
                 <li><code>pt-BR-FranciscaNeural</code></li>
                 <li><code>pt-BR-AntonioNeural</code></li>
                 <li>
-                  <code>pt-BR-ThalitaMultilingualNeural</code> · também multilíngue
+                  <code>pt-BR-ThalitaMultilingualNeural</code> · também fala
+                  outros idiomas
                 </li>
               </ul>
             </div>
             <div class="panel">
-              <h3>Outras vozes neurais multilíngues</h3>
+              <h3>Outras vozes que falam português e outros idiomas</h3>
               <ul class="voice-list" id="voices-multilingual">
                 <li><code>en-AU-WilliamMultilingualNeural</code></li>
                 <li><code>en-US-AndrewMultilingualNeural</code></li>
@@ -816,7 +838,7 @@ Olá! Toda boa ideia começa com uma voz.</textarea
           status = $("status");
         for (const [id, label] of [
           ["voices-pt-br", "Português do Brasil"],
-          ["voices-multilingual", "Outras vozes multilíngues"],
+          ["voices-multilingual", "Falam português e outros idiomas"],
         ]) {
           const group = document.createElement("optgroup");
           group.label = label;
