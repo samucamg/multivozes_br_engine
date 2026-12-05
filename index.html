@@ -300,6 +300,17 @@
       .voice-list code {
         overflow-wrap: anywhere;
       }
+      .voice-samples {
+        margin-bottom: 20px;
+        scroll-margin-top: 92px;
+      }
+      .voice-samples audio {
+        display: block;
+        width: min(100%, 520px);
+      }
+      .voice-samples select {
+        max-width: 520px;
+      }
       .small {
         font-size: 13px;
         color: var(--muted);
@@ -623,9 +634,9 @@
                 <strong>
                   O áudio da simulação usa uma voz local do navegador.
                 </strong>
-                Ele não reproduz as <a href="#vozes-neurais">vozes neurais do
-                MultiVozes</a>. O seletor de voz altera somente o código de
-                exemplo e a simulação não envia requisições à API.
+                O seletor de voz altera somente o código de exemplo e a
+                simulação não envia requisições à API. Para ouvir áudio neural
+                real, use as <a href="#amostras-neurais">amostras do MultiVozes</a>.
               </p>
               <label for="input">Texto</label
               ><textarea id="input">
@@ -715,6 +726,24 @@ Olá! Toda boa ideia começa com uma voz.</textarea
             Catálogo consultado em 4 de dezembro de 2026. A disponibilidade pode
             mudar.
           </p>
+          <div class="panel voice-samples" id="amostras-neurais">
+            <h3>Ouça as vozes neurais reais</h3>
+            <p>
+              São 10 gravações do MultiVozes, geradas via VeroRoute. Você pode
+              ouvir 3 vozes de português do Brasil e 8 multilíngues. A Thalita
+              conta nas duas categorias. A demonstração toca apenas frases
+              pré-gravadas.
+            </p>
+            <label for="sampleVoice">Escolha uma voz para ouvir</label>
+            <select id="sampleVoice"></select>
+            <p class="small" id="sampleText" aria-live="polite"></p>
+            <audio
+              controls
+              preload="none"
+              id="sampleAudio"
+              aria-label="Amostra de voz neural do MultiVozes"
+            ></audio>
+          </div>
           <div class="sim">
             <div class="panel">
               <h3>Português do Brasil (pt-BR)</h3>
@@ -836,6 +865,8 @@ Olá! Toda boa ideia começa com uma voz.</textarea
           code = $("code"),
           highlight = $("highlight"),
           status = $("status");
+        const sampleVoice = $("sampleVoice");
+        const sampleAudio = $("sampleAudio");
         for (const [id, label] of [
           ["voices-pt-br", "Português do Brasil"],
           ["voices-multilingual", "Falam português e outros idiomas"],
@@ -851,7 +882,21 @@ Olá! Toda boa ideia começa com uma voz.</textarea
             );
           }
           voice.append(group);
+          sampleVoice.append(group.cloneNode(true));
         }
+        function selectSample() {
+          const name = sampleVoice.value;
+          sampleAudio.src = `assets/voices/${name}.mp3`;
+          $("sampleText").textContent = name.endsWith("MultilingualNeural")
+            ? "Olá, tudo bem? Hello, how are you?"
+            : "Olá! Esta é uma amostra de voz do MultiVozes.";
+        }
+        sampleVoice.value = "pt-BR-ThalitaMultilingualNeural";
+        sampleVoice.addEventListener("change", selectSample);
+        sampleAudio.addEventListener("play", () => {
+          if (speaking) $("stop").click();
+        });
+        selectSample();
         let tab = "curl",
           timer = null,
           lastFocus = null,
@@ -953,6 +998,7 @@ Olá! Toda boa ideia começa com uma voz.</textarea
           status.textContent = "Prévia interrompida.";
         });
         $("play").addEventListener("click", () => {
+          sampleAudio.pause();
           stop();
           const run = generation,
             text = input.value;
